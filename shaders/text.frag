@@ -12,6 +12,6 @@ in vec3 colourV;
 out vec4 fragColour;
 
 void main() {
-    vec4 fontTexel = texelFetch(font, ivec2(fontCoord), 0);
-    fragColour = vec4(colourV, fontTexel.r);
+    vec4 fontTexel = texture(font, fontCoord);
+    fragColour = vec4(colourV, fontTexel.a);
 }

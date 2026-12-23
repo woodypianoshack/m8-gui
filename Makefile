@@ -27,7 +27,7 @@ endif
 
 index.html: build/index.css js/main.js
 
-js/main.js: $(filter-out js/main.js,$(wildcard js/*.js)) build/shaders.js build/font1.js build/font2.js
+js/main.js: $(filter-out js/main.js,$(wildcard js/*.js)) build/shaders.js
 	@touch $@
 
 build/shaders.js: $(wildcard shaders/*.vert) $(wildcard shaders/*.frag)
@@ -39,16 +39,6 @@ build/shaders.js: $(wildcard shaders/*.vert) $(wildcard shaders/*.frag)
 	   | perl -0pe 's/([\n;,{}()\[\]=+\-*\/])[ \t\r\n]+/$$1/g'; \
 	  echo "\`;"; \
 	done > $@
-
-build/font1.js: font1.png
-	@echo Building $@
-	@mkdir -p $(@D)
-	@printf "export const font1 = 'data:image/png;base64,$$($(BASE64) $^)';" > $@
-
-build/font2.js: font2.png
-	@echo Building $@
-	@mkdir -p $(@D)
-	@printf "export const font2 = 'data:image/png;base64,$$($(BASE64) $^)';" > $@
 
 build/main.js: js/main.js $(NPM)
 	@echo Building $@
@@ -62,7 +52,7 @@ build/worker.js: js/worker.js $(CACHE_FILES) $(NPM)
 	@sed "s/INDEXHASH/$$(cat $(CACHE_FILES) | $(MD5))/" $< \
 	  | npx terser --mangle --compress > $@
 
-css/index.scss: $(filter-out css/index.scss,$(wildcard css/*.scss)) build/font1.scss build/font2.scss
+css/index.scss: $(filter-out css/index.scss,$(wildcard css/*.scss)) build/font1.scss build/font2.scss build/fonts.scss
 	@touch $@
 
 build/font1.scss: m8stealth57.woff2
@@ -80,6 +70,12 @@ build/font2.scss: m8stealth89.woff2
 	    font-family: 'm8stealth89';\n\
 	    src: url('data:font/woff2;base64,$$($(BASE64) $^)') format('woff2');\n\
 	}" > $@
+
+# Inline the display fonts, so that the app works offline
+build/fonts.scss: fonts/fonts.css $(wildcard fonts/*.woff2)
+	@echo Building $@
+	@mkdir -p $(@D)
+	@perl -MMIME::Base64 -pe 's|url\(([\w-]+\.woff2)\)|open my $$f, "<", "fonts/$$1" or die; local $$/; "url(\x27data:font/woff2;base64," . encode_base64(<$$f>, "") . "\x27)"|e' $< > $@
 
 build/index.css: css/index.scss $(NPM)
 	@echo Building $@
@@ -182,5 +178,7 @@ deploy: $(DEPLOY)
 	@mkdir -p $(DEPLOY_DIR)
 	@rm -rf $(DEPLOY_DIR)/*
 	@cp $^ $(DEPLOY_DIR)
+	@mkdir $(DEPLOY_DIR)licences
+	@cp LICENSE fonts/OFL-* fonts/UFL-* fonts/LICENSE-hack.md $(DEPLOY_DIR)licences
 
 .PHONY: all run deploy clean

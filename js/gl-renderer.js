@@ -2,8 +2,7 @@
 // Released under the MIT licence, https://opensource.org/licenses/MIT
 
 import * as Shaders from '../build/shaders.js';
-import { font1 } from '../build/font1.js';
-import { font2 } from '../build/font2.js';
+import { LAYOUTS, buildAtlas, chooseFont } from './font-atlas.js';
 
 const MAX_RECTS = 1024;
 
@@ -39,7 +38,8 @@ export class Renderer {
 
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        gl.viewport(0,0, 320, 240);
+
+        new ResizeObserver(() => this._resize()).observe(this._canvas);
 
         this._queueFrame();
     }
@@ -47,8 +47,20 @@ export class Renderer {
     setFont(f) {
         if(this._fontId == f) return;
         this._fontId = f;
-        const gl = this._gl;
-        this._setupText(gl);
+        this._buildFont();
+    }
+
+    setTypeface(name, weight) {
+        chooseFont(name, weight).finally(() => this._buildFont());
+    }
+
+    // Draw at the resolution the canvas is shown at, not at the M8's 320x240
+    _resize() {
+        const width = Math.round(this._canvas.clientWidth * devicePixelRatio);
+        if (!width || width === this._canvas.width) return;
+        this._canvas.width = width;
+        this._canvas.height = Math.round(width * 3 / 4);
+        this._buildFont();
     }
 
     _rectShader;
@@ -96,6 +108,8 @@ export class Renderer {
     }
 
     _renderRects(gl) {
+        gl.viewport(0, 0, 320, 240);
+
         if (this._rectsClear) {
             gl.bindFramebuffer(gl.FRAMEBUFFER, this._rectsFramebuffer);
 
@@ -119,6 +133,7 @@ export class Renderer {
         }
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, this._canvas.width, this._canvas.height);
         gl.useProgram(this._blitShader);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -157,12 +172,7 @@ export class Renderer {
     _textChars = new Uint8Array(40 * 24);
 
     _setupText(gl) {
-        
-        if(this._fontId == 0) {
-            this._textShader = buildProgram(gl, 'text1');
-        } else {
-            this._textShader = buildProgram(gl, 'text2');
-        }
+        this._textShader = buildProgram(gl, 'text');
         gl.useProgram(this._textShader);
         gl.uniform1i(gl.getUniformLocation(this._textShader, 'font'), 1);
 
@@ -189,31 +199,30 @@ export class Renderer {
 
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-        if(this._fontId == 0) {
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 470, 7, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-            const fontImage1 = new Image();
-            fontImage1.onload = () => {
-                gl.activeTexture(gl.TEXTURE1);
-                gl.bindTexture(gl.TEXTURE_2D, this._textTex);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 470, 7, 0, gl.RGBA, gl.UNSIGNED_BYTE, fontImage1);
-                this._queueFrame();
-            }
-            fontImage1.src = font1;
-        } else {
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 752, 9, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-            const fontImage2 = new Image();
-            fontImage2.onload = () => {
-                gl.activeTexture(gl.TEXTURE1);
-                gl.bindTexture(gl.TEXTURE_2D, this._textTex);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 752, 9, 0, gl.RGBA, gl.UNSIGNED_BYTE, fontImage2);
-                this._queueFrame();
-            }
-            fontImage2.src = font2;
+        this._buildFont();
+    }
+
+    _buildFont() {
+        const gl = this._gl;
+        const layout = LAYOUTS[this._fontId];
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, this._textTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE,
+            buildAtlas(layout, this._canvas.width / 320));
+
+        gl.useProgram(this._textShader);
+        for (const name of ['cell', 'quad', 'offset']) {
+            gl.uniform2fv(gl.getUniformLocation(this._textShader, name), layout[name]);
         }
-        
+        for (const name of ['rowOffset', 'firstRowShift']) {
+            gl.uniform1f(gl.getUniformLocation(this._textShader, name), layout[name]);
+        }
+
+        this._queueFrame();
     }
 
     _renderText(gl) {
@@ -255,6 +264,7 @@ export class Renderer {
     _setupWave(gl) {
         this._waveShader = buildProgram(gl, 'wave');
         this._waveShader.colourUniform = gl.getUniformLocation(this._waveShader, 'colour');
+        this._waveShader.sizeUniform = gl.getUniformLocation(this._waveShader, 'size');
         this._waveVao = gl.createVertexArray();
         gl.bindVertexArray(this._waveVao);
 
@@ -269,6 +279,7 @@ export class Renderer {
         if (this._waveOn) {
             gl.useProgram(this._waveShader);
             gl.uniform3fv(this._waveShader.colourUniform, this._waveColour);
+            gl.uniform1f(this._waveShader.sizeUniform, this._canvas.width / 320);
             gl.bindVertexArray(this._waveVao);
 
             if (this._waveData.updated) {

@@ -3,3 +3,4 @@ build/
 cert/
 deploy
 
+.DS_Store

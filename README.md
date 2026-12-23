@@ -1,74 +1,99 @@
-# M8 Headless Web Display
+# m8-gui: M8 Headless display with easy-to-read fonts
 
-This is alternative frontend for [M8 Headless](https://github.com/DirtyWave/M8HeadlessFirmware).
+## Try it
 
-It runs entirely in the browser and only needs to be hosted on a server to satisfy browser security policies. No network communication is involved.
+The live page will be on GitHub Pages at **https://woodypianoshack.github.io/m8-gui/**
+(not published yet).
 
-Try it out at https://derkyjadex.github.io/M8WebDisplay/.
+Open the link in Chrome or Edge on a computer, plug in your
+[M8 Headless](https://github.com/DirtyWave/M8HeadlessFirmware) (Teensy 4.1) and press **Connect**.
+There is nothing to install. Close any other page or program that is using the M8 first.
 
-Features:
+## What it is
 
-- Render the M8 display
-- Route M8's audio out to the default audio output
-- Keyboard and gamepad input
-- Custom key/button mapping
-- Touch-compatible on-screen keys
-- Firmware loader
-- Full offline support
-- Installable as a [PWA](https://en.wikipedia.org/wiki/Progressive_web_application)
+A fork of **[M8WebDisplay](https://github.com/derkyjadex/M8WebDisplay) by James Deery** and contributors.
+All the hard work of talking to the M8 is theirs. This fork changes one thing: the screen text.
 
-## Supported Platforms
+The M8 sends drawing commands rather than pixels, so the display can draw each character in a smooth
+font at the resolution of your screen, in the same character grid as the original. Layouts don't move.
 
-The following should generally work, details are below.
+In the menu:
 
-- Chrome 89+ on macOS, Windows and Linux<sup>1</sup>
-- Edge 89+ on macOS and Windows
-- Chrome on Android<sup>2</sup>, without audio<sup>3</sup>
+- **Font**: 17 monospace fonts. B612 Mono, Azeret Mono and Courier Prime have a zero without a dot or slash.
+- **Font Weight**: Extra Light, Light, Normal or Bold. A font without the chosen weight uses its nearest one.
 
-The web display uses the Web Serial API to communicate with the M8. This API is currently only supported by desktop versions of Google Chrome and Microsoft Edge in versions 89 or later. For Chrome on Android the code can fallback to using the WebUSB API.
+Your choice is remembered. Adding `?font=hack` (or another name from `js/font-atlas.js`) to the address
+selects a font. The fonts apply to the default **WebGL2** display type; **Canvas + SVG** keeps the
+original pixel fonts.
 
-1. On Ubuntu and Debian systems (and perhaps others) users do not have permission to access the M8's serial port by default. You will need to add yourself to the `dialout` group and restart your login session/reboot. After this you should be able to connect normally.
-2. Newer Samsung phones appear to handle USB serial in a way that prevents Chrome from being able to open the device. There is an [outstanding Chromium bug](https://bugs.chromium.org/p/chromium/issues/detail?id=1099521#c21) to fix this.
-3. The way that that Android handles USB audio devices (such as the M8) prevents us from being able to redirect the audio to the phone's speakers or headphone output. When the M8 is attached, Android appears to completely disable the internal audio interface and uses the M8 for all audio input and output instead. So the page is able to receive the audio from the M8 but it does not have anywhere to redirect it to other than the M8 itself.
+Keys are the same as in the original: arrows, `Z` OPTION, `X` EDIT, `Left Shift` SHIFT, `Space` PLAY.
+
+## Supported platforms
+
+As for the original: Chrome or Edge 89+ on macOS, Windows and Linux, and Chrome on Android (without audio).
+On Ubuntu and Debian you may need to add yourself to the `dialout` group to open the serial port.
+
+Tested so far with M8 Headless 6.6.5 on a Mac in Chrome.
 
 ## Developing
 
-To build this project you need a standard unix-like environment and a recent-ish version of [Node.js](https://nodejs.org/) (15.6 works, earlier versions might not). You should be able to build on macOS, Linux and [WSL](https://docs.microsoft.com/en-us/windows/wsl/) on Windows.
-
-From a fresh clone, run this in your terminal:
+You need a unix-like environment and [Node.js](https://nodejs.org/).
 
 ```
 make run
 ```
 
-This will download the necessary node packages, build the files required to run a debug version of the display and launch a local web server. If this is successful you can open http://localhost:8000/ in Chrome to launch the display. Press `ctrl-c` to stop the server.
-
-You can edit the `*.js` files and simply refresh the page to see the changes. If you edit the `*.scss` files or the shaders you will need to run `make` to regenerate the necessary files before refreshing. You can do this from another terminal window/tab, there is no need to restart the server.
-
-Chrome requires that pages are served securely in order to enable features such as the Serial API. Normally this means using HTTPS but there is an exception when you use `localhost`. If you want to test your changes on another computer on your network you will need to run the local web server with HTTPS:
-
-```
-make run HTTPS=true
-```
-
-This will generate a certificate and the local web server will now work from `https://<your-computer-name>:8000` (the full list of addresses is shown in the command output). When you use this address you will need to either ignore the security warning or install the certificate at `cert/server.crt` as a trusted Certificate Authority on your device.
-
-To build a release version of the display run:
+builds the debug version and serves it at http://localhost:8000/.
+Run `make` again after editing the `*.scss` files, shaders or fonts.
 
 ```
 make deploy
 ```
 
-This will build and copy the release files to the `deploy/` directory. These files can be hosted on any static web server as long as has an HTTPS address.
+builds the release version into `deploy/`. The live page is the contents of that folder, pushed to the
+`gh-pages` branch, which GitHub Pages serves.
 
-## TODO/Ideas
+To add a font: put its `.woff2` files and licence in `fonts/`, add its `@font-face` lines to
+`fonts/fonts.css` and its name to `FONTS` in `js/font-atlas.js`.
 
-- Avoid/automatically recover from bad frames
-- Auto-reboot for firmware loader/real M8 support
-- Selectable audio output device
+## Credits
+
+- [M8WebDisplay](https://github.com/derkyjadex/M8WebDisplay), © 2021-2022 James Deery, MIT licence.
+  This repository keeps its full history, so every contributor's work stays attributed.
+- The pixel fonts used by the menus come with M8WebDisplay and follow the M8's own fonts by
+  [Trash80](https://github.com/trash80), creator of the M8.
+- [Dirtywave](https://dirtywave.com/) for the M8 and the
+  [M8 Headless firmware](https://github.com/DirtyWave/M8HeadlessFirmware).
+
+This is an unofficial project, not affiliated with or endorsed by Dirtywave.
+
+### Fonts
+
+Latin subsets, unmodified. All come from [Google Fonts](https://fonts.google.com/) except Hack, which
+comes from [its own project](https://github.com/source-foundry/Hack). Full licence texts are in `fonts/`
+and are published with the app.
+
+| Font | Project | Licence |
+| --- | --- | --- |
+| Atkinson Hyperlegible Mono | [googlefonts/atkinson-hyperlegible-next-mono](https://github.com/googlefonts/atkinson-hyperlegible-next-mono) | OFL 1.1 |
+| Azeret Mono | [displaay/azeret](https://github.com/displaay/azeret) | OFL 1.1 |
+| B612 Mono | [polarsys/b612](https://github.com/polarsys/b612) | OFL 1.1 |
+| Cascadia Code | [microsoft/cascadia-code](https://github.com/microsoft/cascadia-code) | OFL 1.1 |
+| Courier Prime | [quoteunquoteapps/CourierPrime](https://github.com/quoteunquoteapps/CourierPrime) | OFL 1.1 |
+| DM Mono | [googlefonts/dm-mono](https://github.com/googlefonts/dm-mono) | OFL 1.1 |
+| Fira Code | [tonsky/FiraCode](https://github.com/tonsky/FiraCode) | OFL 1.1 |
+| Hack | [source-foundry/Hack](https://github.com/source-foundry/Hack) | MIT and Bitstream Vera |
+| IBM Plex Mono | [IBM/plex](https://github.com/IBM/plex) | OFL 1.1 |
+| Inconsolata | [googlefonts/Inconsolata](https://github.com/googlefonts/Inconsolata) | OFL 1.1 |
+| JetBrains Mono | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono) | OFL 1.1 |
+| Red Hat Mono | [RedHatOfficial/RedHatFont](https://github.com/RedHatOfficial/RedHatFont) | OFL 1.1 |
+| Roboto Mono | [googlefonts/RobotoMono](https://github.com/googlefonts/RobotoMono) | OFL 1.1 |
+| Source Code Pro | [adobe-fonts/source-code-pro](https://github.com/adobe-fonts/source-code-pro) | OFL 1.1 |
+| Space Mono | [googlefonts/spacemono](https://github.com/googlefonts/spacemono) | OFL 1.1 |
+| Ubuntu Mono | [Ubuntu font family](https://design.ubuntu.com/font) | Ubuntu Font Licence 1.0 |
+
+Menlo is also in the menu. It is not included: it is used only if your computer already has it (macOS).
 
 ## Licence
 
-This code is released under the MIT licence.
-
-See LICENSE for more details.
+MIT, see [LICENSE](LICENSE). The fonts have their own licences, listed above.

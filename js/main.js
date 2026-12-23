@@ -29,6 +29,12 @@ const renderer = Settings.get('displayType') === 'webgl2'
 
 const parser = new Parser(renderer);
 
+// The Canvas + SVG renderer keeps the original pixel fonts
+const setTypeface = () => renderer.setTypeface &&
+    renderer.setTypeface(Settings.get('font'), Settings.get('fontWeight'));
+Settings.onChange('font', setTypeface);
+Settings.onChange('fontWeight', setTypeface);
+
 let resizeCanvas = (function() {
     const display = document.getElementById('display');
     const canvas = document.getElementById('canvas');

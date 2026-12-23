@@ -2,6 +2,7 @@
 // Released under the MIT licence, https://opensource.org/licenses/MIT
 
 import { show, hide, toggle, appendButton, on } from './util.js';
+import { FONTS } from './font-atlas.js';
 
 on('#menu-button', 'click', () => toggle('#settings'));
 
@@ -23,6 +24,17 @@ setupSelect(
     'Display Type',
     { webgl2: 'WebGL2', old: 'Canvas + SVG' },
     'webgl2');
+
+// ?font=name in the address picks that font
+const fontParam = new URLSearchParams(location.search).get('font');
+if (fontParam in FONTS) save('font', fontParam);
+
+setupSelect('font', 'Font', FONTS, 'jetbrains');
+setupSelect(
+    'fontWeight',
+    'Font Weight',
+    { 200: 'Extra Light', 300: 'Light', 400: 'Normal', 600: 'Bold' },
+    '400');
 
 setupToggle('snapPixels', 'Snap Pixels', true);
 setupToggle('virtualKeyboard', 'Virtual Keyboard', true);
