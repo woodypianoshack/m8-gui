@@ -20,6 +20,7 @@ Public repo. The `upstream` remote is the original; `origin` is woodypianoshack/
 
 - `js/font-atlas.js`: font list and glyph drawing, at the display's resolution, one atlas per M8 font mode.
 - `js/gl-renderer.js`, `shaders/text.*`, `shaders/wave.vert`: high-resolution canvas, same 320x240 coordinates.
+- `js/parser.js`: also accepts the 5, 8 and 9 byte rectangle commands of newer firmware (selection corners).
 - `js/settings.js`, `js/main.js`: the Font and Font Weight menu settings.
 - `fonts/`: woff2 files, licences, `fonts.css`. The Makefile inlines them, so the app works offline.
 - `js/renderer.js` (Canvas + SVG display type) is untouched and keeps the pixel fonts.

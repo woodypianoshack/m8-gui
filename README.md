@@ -11,7 +11,8 @@ There is nothing to install. Close any other page or program that is using the M
 ## What it is
 
 A fork of **[M8WebDisplay](https://github.com/derkyjadex/M8WebDisplay) by James Deery** and contributors.
-All the hard work of talking to the M8 is theirs. This fork changes one thing: the screen text.
+All the hard work of talking to the M8 is theirs. This fork changes the screen text, and reads the shorter rectangle
+commands of newer M8 firmware, without which parts of the selection marker are missing.
 
 The M8 sends drawing commands rather than pixels, so the display can draw each character in a smooth
 font at the resolution of your screen, in the same character grid as the original. Layouts don't move.
@@ -80,6 +81,8 @@ the firmware loader inherited from the original, which writes firmware to your T
   This repository keeps its full history, so every contributor's work stays attributed.
 - The pixel fonts used by the menus come with M8WebDisplay and follow the M8's own fonts by
   [Trash80](https://github.com/trash80), creator of the M8.
+- [m8c](https://github.com/laamaa/m8c) by laamaa (MIT), whose source documents the shorter drawing commands
+  of newer firmware.
 - [Dirtywave](https://dirtywave.com/) for the M8 and the
   [M8 Headless firmware](https://github.com/DirtyWave/M8HeadlessFirmware).
 

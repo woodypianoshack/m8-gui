@@ -12,6 +12,7 @@ export class Parser {
     _buffer = new Uint8Array(512);
     _i = 0;
     _renderer;
+    _rectColour = [0, 0, 0];
 
     constructor(renderer) {
         this._renderer = renderer;
@@ -19,21 +20,27 @@ export class Parser {
 
     _processFrame(frame) {
         switch (frame[0]) {
-            case 0xfe:
-                if (frame.length === 12) {
-                    this._renderer.drawRect(
-                        frame[1] + frame[2] * 256,
-                        frame[3] + frame[4] * 256,
-                        frame[5] + frame[6] * 256,
-                        frame[7] + frame[8] * 256,
-                        frame[9],
-                        frame[10],
-                        frame[11]);
-
-                } else {
+            case 0xfe: {
+                // Newer firmware leaves out the size of a 1x1 rectangle (5 or 8 bytes)
+                // and a colour that is the same as last time (5 or 9 bytes)
+                if (![5, 8, 9, 12].includes(frame.length)) {
                     console.log('Bad RECT frame');
+                    break;
                 }
+
+                const hasSize = frame.length >= 9;
+                if (frame.length === 8 || frame.length === 12) {
+                    this._rectColour = [...frame.subarray(frame.length - 3)];
+                }
+
+                this._renderer.drawRect(
+                    frame[1] + frame[2] * 256,
+                    frame[3] + frame[4] * 256,
+                    hasSize ? frame[5] + frame[6] * 256 : 1,
+                    hasSize ? frame[7] + frame[8] * 256 : 1,
+                    ...this._rectColour);
                 break;
+            }
 
             case 0xfd:
                 if (frame.length === 12) {
