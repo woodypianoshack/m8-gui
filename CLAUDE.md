@@ -1,6 +1,6 @@
 # m8-gui: notes for Claude
 
-**Live page (GitHub Pages): https://woodypianoshack.github.io/m8-gui/** (not published yet, 2026-12-23)
+**Live page (GitHub Pages): https://woodypianoshack.github.io/m8-gui/**
 
 A fork of derkyjadex/M8WebDisplay (MIT, James Deery) that draws the M8 screen text with smooth web fonts.
 Public repo. The `upstream` remote is the original; `origin` is woodypianoshack/m8-gui.

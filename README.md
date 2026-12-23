@@ -2,8 +2,7 @@
 
 ## Try it
 
-The live page will be on GitHub Pages at **https://woodypianoshack.github.io/m8-gui/**
-(not published yet).
+**https://woodypianoshack.github.io/m8-gui/**
 
 Open the link in Chrome or Edge on a computer, plug in your
 [M8 Headless](https://github.com/DirtyWave/M8HeadlessFirmware) (Teensy 4.1) and press **Connect**.
